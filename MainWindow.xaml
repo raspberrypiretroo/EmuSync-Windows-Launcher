@@ -49,15 +49,18 @@
           <DockPanel><Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="Buscar…" Click="BrowseClick" Margin="8,0,0,0"/><TextBox x:Name="ExeBox"/></DockPanel>
           <TextBlock Text="Argumentos (opcional)" Foreground="#B4BED0" Margin="0,12,0,5"/><TextBox x:Name="ArgsBox"/>
           <TextBlock x:Name="AutoSyncText" Foreground="#F2C878" Margin="0,12,0,4"/>
-          <WrapPanel Margin="0,8,0,12"><Button x:Name="PlayButton" Content="▶  Sincronizar y jugar" Background="#7461D1" FontWeight="SemiBold" Click="PlayClick" Margin="0,0,9,8"/><Button x:Name="SyncButton" Content="Sincronizar ahora" Click="SyncClick" Margin="0,0,0,8"/><Button x:Name="SaveButton" Content="Guardar configuración" Click="SaveClick" Margin="0,0,9,8"/><Button x:Name="ShortcutButton" Content="Crear acceso en escritorio" Click="ShortcutClick" Margin="0,0,0,8"/></WrapPanel>
+          <WrapPanel Margin="0,8,0,12"><Button x:Name="PlayButton" Content="▶  Sincronizar y jugar" Background="#7461D1" FontWeight="SemiBold" Click="PlayClick" Margin="0,0,9,8"/><Button x:Name="SyncButton" Content="Sincronizar ahora" Click="SyncClick" Margin="0,0,0,8"/><Button x:Name="SaveButton" Content="Guardar configuración" Click="SaveClick" Margin="0,0,9,8"/></WrapPanel>
+          <TextBlock Text="Accesos del juego" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,8"/>
+          <WrapPanel Margin="0,0,0,12"><Button x:Name="ShortcutButton" Content="Escritorio" Click="ShortcutClick" Margin="0,0,8,6" ToolTip="Crear acceso directo sincronizado en el escritorio"/><Button x:Name="FolderShortcutButton" Content="Elegir carpeta..." Click="FolderShortcutClick" Margin="0,0,8,6"/><Button x:Name="SteamButton" Content="Añadir a Steam" Click="SteamClick" Background="#324D66" Margin="0,0,0,6" ToolTip="Añadir como juego que no es de Steam. Steam debe estar cerrado."/></WrapPanel>
           <TextBlock Text="Cierra también el lanzador al terminar. Espera la confirmación antes de apagar el PC o cambiar de dispositivo." Foreground="#AAB6CA" FontSize="13"/>
           <Expander Header="Carpeta de guardado" Foreground="#B4BED0" Margin="0,16,0,0"><TextBlock x:Name="SavePath" Foreground="#98A5BC" Margin="0,6,0,0"/></Expander>
         </StackPanel></ScrollViewer>
       </Border>
     </Grid>
     <Border Grid.Row="2" Margin="0,18,0,0" Background="#1C2535" Padding="13" CornerRadius="8">
-      <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><CheckBox x:Name="NoticeCheck" Foreground="#ABB7CA" Content="Avisos de Windows" IsChecked="True" Checked="NoticeChanged" Unchecked="NoticeChanged" VerticalAlignment="Center" Margin="12,0,12,0"/><TextBlock Text="v0.4.0" Foreground="#98A5BC" VerticalAlignment="Center"/></StackPanel><TextBlock x:Name="Activity" Text="Conectando a EmuSync…" FontSize="14" VerticalAlignment="Center"/></DockPanel>
+      <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><CheckBox x:Name="NoticeCheck" Foreground="#ABB7CA" Content="Avisos de Windows" IsChecked="True" Checked="NoticeChanged" Unchecked="NoticeChanged" VerticalAlignment="Center" Margin="12,0,12,0"/><TextBlock Text="v0.5.0" Foreground="#98A5BC" VerticalAlignment="Center"/></StackPanel><TextBlock x:Name="Activity" Text="Conectando a EmuSync…" FontSize="14" VerticalAlignment="Center"/></DockPanel>
     </Border>
   </Grid>
 </Window>
+
 

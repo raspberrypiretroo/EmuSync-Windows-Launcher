@@ -20,6 +20,10 @@ public partial class App : Application
         {
             try{UpdateTests.Run(e.Args[1]);Shutdown(0);}catch(Exception ex){File.WriteAllText(e.Args[1],ex.ToString());Shutdown(1);}return;
         }
+        if(e.Args.Length==2&&e.Args[0]=="--steam-check-test")
+        {
+            try{SteamTests.Run(e.Args[1]);Shutdown(0);}catch(Exception ex){File.WriteAllText(e.Args[1],ex.ToString());Shutdown(1);}return;
+        }
         if(e.Args.Length==2&&e.Args[0]=="--check")
         {
             try { var api=new SyncApi();var games=await api.Games();var rows=new List<object>();foreach(var g in games)rows.Add(new{g.Name,g.AutoSync,g.Origin,LocalPathDetected=!string.IsNullOrEmpty(g.LocalPath),LocalPathExists=Directory.Exists(g.LocalPath),Status=await api.Status(g.Id)});File.WriteAllText(e.Args[1],JsonSerializer.Serialize(rows,new JsonSerializerOptions{WriteIndented=true}));Shutdown(0); }
@@ -99,5 +103,6 @@ public partial class App : Application
         var api=new SyncApi();var games=await api.Games();var root=window.Preview(games);root.Measure(new Size(1240,780));root.Arrange(new Rect(0,0,1240,780));root.UpdateLayout();var preview=new RenderTargetBitmap(1240,780,96,96,PixelFormats.Pbgra32);preview.Render(root);using(var shot=File.Create(Path.Combine(Store.Root,"preview.png"))){var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(preview));png.Save(shot);} File.WriteAllText(result,$"Carátula importada y leída; acceso creado: {Path.GetFileName(path)}; interfaz inicializada; juegos reales: {games.Count}");
     }
 }
+
 
 

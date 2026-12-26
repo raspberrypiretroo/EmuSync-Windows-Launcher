@@ -47,7 +47,7 @@ public partial class MainWindow:Window
     void Notify(string title,string body,bool error=false){if(NoticeCheck.IsChecked==true)notices?.Show(title,body,error);}
     void NoticeChanged(object sender,RoutedEventArgs e){if(!initialized)return;try{Directory.CreateDirectory(Store.Root);File.WriteAllText(NoticeFile,NoticeCheck.IsChecked==true?"on":"off");}catch{}}
     void SetBusy(bool value){busy=value;UpdateButton.IsEnabled=!value&&!checkingUpdates;RefreshButton.IsEnabled=!value;GamesList.IsEnabled=!value;SearchBox.IsEnabled=!value;Enable();}
-    void Enable(){bool ready=!busy&&connected&&Current!=null&&configurationReadable;PlayButton.IsEnabled=ready;SyncButton.IsEnabled=ready;SaveButton.IsEnabled=ready;BrowseButton.IsEnabled=ready;ExeBox.IsEnabled=ready;ArgsBox.IsEnabled=ready;CoverButton.IsEnabled=ready;AutoCoverButton.IsEnabled=ready;ShortcutButton.IsEnabled=ready;}
+    void Enable(){bool ready=!busy&&connected&&Current!=null&&configurationReadable;PlayButton.IsEnabled=ready;SyncButton.IsEnabled=ready;SaveButton.IsEnabled=ready;BrowseButton.IsEnabled=ready;ExeBox.IsEnabled=ready;ArgsBox.IsEnabled=ready;CoverButton.IsEnabled=ready;AutoCoverButton.IsEnabled=ready;ShortcutButton.IsEnabled=ready;FolderShortcutButton.IsEnabled=ready;SteamButton.IsEnabled=ready;}
     void Log(string message){Activity.Text=message;Store.Note(message);}
     async Task Refresh()
     {
@@ -127,6 +127,27 @@ public partial class MainWindow:Window
     LaunchConfig SaveConfig(Game g){if(!configurationReadable)throw new InvalidOperationException("No se puede guardar hasta recuperar la configuración original.");var path=ExeBox.Text.Trim().Trim('"');if(!Path.IsPathFullyQualified(path)||!File.Exists(path)||!path.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Selecciona un archivo .exe válido.");var c=new LaunchConfig{Exe=path,Args=ArgsBox.Text.Trim()};config[g.Id]=c;Store.Save(config);return c;}
     void SaveClick(object sender,RoutedEventArgs e){if(Current is not{} g)return;try{SaveConfig(g);Log("Configuración guardada.");}catch(Exception ex){Error(ex);}}
     void ShortcutClick(object sender,RoutedEventArgs e){if(Current is not{} g)return;try{var c=SaveConfig(g);var path=Shortcuts.Create(g,c,Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));Log("Acceso directo creado en el escritorio: "+Path.GetFileName(path));Notify("Acceso directo creado",g.Name+" se abrirá con sincronización.");}catch(Exception ex){Error(ex);}}
+    void FolderShortcutClick(object sender,RoutedEventArgs e)
+    {
+        if(busy||Current is not{} g)return;
+        using var dialog=new System.Windows.Forms.FolderBrowserDialog{Description="Elige la carpeta para el acceso directo sincronizado",UseDescriptionForTitle=true,ShowNewFolderButton=true};
+        if(dialog.ShowDialog()!=System.Windows.Forms.DialogResult.OK)return;
+        try{var c=SaveConfig(g);var path=Shortcuts.Create(g,c,dialog.SelectedPath);Log("Acceso directo creado: "+Path.GetFileName(path));Notify("Acceso directo creado",g.Name+" se abrirá con sincronización.");}catch(Exception ex){Error(ex);}
+    }
+    void SteamClick(object sender,RoutedEventArgs e)
+    {
+        if(busy||Current is not{} g)return;
+        try
+        {
+            if(SteamShortcuts.SteamRunning())throw new InvalidOperationException("Cierra Steam por completo desde Steam → Salir. Luego pulsa Añadir a Steam otra vez.");
+            var account=SteamShortcuts.SelectAccount(this,SteamShortcuts.Accounts());if(account==null)return;
+            if(MessageBox.Show(this,"Se añadirá "+g.Name+" como juego ajeno a Steam en la cuenta seleccionada. Se conservará una copia de la biblioteca de accesos. ¿Continuar?","Añadir a Steam",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+            var c=SaveConfig(g);SetBusy(true);
+            var result=SteamShortcuts.Add(g,c,account.Config);
+            string message=(result.Updated?"Acceso actualizado":"Juego añadido")+" a Steam. Abre Steam para verlo. "+(result.Cover?"Carátula lista. ":"Sin carátula disponible. ")+(result.Icon?"Icono listo.":"Icono no disponible.");
+            Log(message);Notify("Steam",message);MessageBox.Show(this,message,"EmuSync Launcher",MessageBoxButton.OK,MessageBoxImage.Information);
+        }catch(Exception ex){Error(ex);}finally{SetBusy(false);}
+    }
     void Error(Exception e){Log("Atención: "+e.Message);Notify("EmuSync: atención",e.Message,true);MessageBox.Show(this,e.Message,"EmuSync Launcher",MessageBoxButton.OK,MessageBoxImage.Warning);}
     static bool IsRunning(string exe){foreach(var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe))){using(p){return true;}}return false;}
     static async Task RunLauncher(LaunchConfig c)
@@ -167,4 +188,5 @@ public partial class MainWindow:Window
     }
     void OnClosing(object? sender,CancelEventArgs e){if(busy){e.Cancel=true;MessageBox.Show(this,"Espera a que termine el juego o la sincronización antes de cerrar EmuSync Launcher.");}}
 }
+
 
