@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>EmuSyncLauncher</AssemblyName>
+    <Version>0.4.0</Version><UseWindowsForms>true</UseWindowsForms><ApplicationIcon>app.ico</ApplicationIcon>
+  </PropertyGroup>
+<ItemGroup><Using Remove="System.Windows.Forms"/><Using Remove="System.Drawing"/></ItemGroup><PropertyGroup Condition="'$(Configuration)' == 'Release'"><DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><PathMap>$(MSBuildProjectDirectory)=/_/EmuSyncLauncher</PathMap></PropertyGroup></Project>
+
