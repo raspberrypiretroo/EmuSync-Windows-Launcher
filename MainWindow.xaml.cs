@@ -67,7 +67,13 @@ public partial class MainWindow:Window
         var image=await Covers.Auto(tile.Game,retry);if(image!=null){tile.Cover=Covers.Cached(tile.Game.Id)??image;if(Current?.Id==tile.Game.Id){if(Tile!=null)Tile.Cover=tile.Cover;DetailCover.Source=tile.Cover;}}
         if(retry)Log(image==null?"No se encontró una coincidencia exacta. Puedes elegir tu propia carátula.":"Carátula preparada.");
     }
-    async void AutoCoverClick(object sender,RoutedEventArgs e){if(busy||Tile is not{} tile)return;Log("Buscando una carátula exacta…");await LoadCover(tile,true);}
+    void AutoCoverClick(object sender,RoutedEventArgs e)
+    {
+        if(busy||Tile is not{} tile)return;
+        SetBusy(true);
+        try{new ArtworkWindow(this,tile.Game).ShowDialog();tile.Cover=Covers.Cached(tile.Game.Id);DetailCover.Source=tile.Cover;}
+        catch(Exception ex){Error(ex);}finally{SetBusy(false);}
+    }
     void CoverClick(object sender,RoutedEventArgs e)
     {
         if(Tile is not{} tile)return;var dialog=new OpenFileDialog{Filter="Imágenes (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp",CheckFileExists=true};

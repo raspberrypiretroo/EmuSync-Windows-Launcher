@@ -44,7 +44,7 @@
               <Border Background="#111A29" CornerRadius="7" Padding="9"><TextBlock x:Name="GameStatus" Text="Esperando a EmuSync…" Foreground="#F2C878" FontWeight="SemiBold" FontSize="14"/></Border>
             </StackPanel>
           </Grid>
-          <WrapPanel Margin="0,0,0,18"><Button x:Name="CoverButton" Content="Elegir carátula…" Click="CoverClick" Margin="0,0,8,6"/><Button x:Name="AutoCoverButton" Content="Buscar carátula" Click="AutoCoverClick" Margin="0,0,8,6"/></WrapPanel>
+          <WrapPanel Margin="0,0,0,18"><Button x:Name="CoverButton" Content="Importar carátula…" Click="CoverClick" Margin="0,0,8,6"/><Button x:Name="AutoCoverButton" Content="Gestionar carátulas" Click="AutoCoverClick" Margin="0,0,8,6"/></WrapPanel>
           <TextBlock Text="Ejecutable del juego o lanzador" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,8"/>
           <DockPanel><Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="Buscar…" Click="BrowseClick" Margin="8,0,0,0"/><TextBox x:Name="ExeBox"/></DockPanel>
           <TextBlock Text="Argumentos (opcional)" Foreground="#B4BED0" Margin="0,12,0,5"/><TextBox x:Name="ArgsBox"/>
@@ -58,7 +58,7 @@
       </Border>
     </Grid>
     <Border Grid.Row="2" Margin="0,18,0,0" Background="#1C2535" Padding="13" CornerRadius="8">
-      <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><CheckBox x:Name="NoticeCheck" Foreground="#ABB7CA" Content="Avisos de Windows" IsChecked="True" Checked="NoticeChanged" Unchecked="NoticeChanged" VerticalAlignment="Center" Margin="12,0,12,0"/><TextBlock Text="v0.5.0" Foreground="#98A5BC" VerticalAlignment="Center"/></StackPanel><TextBlock x:Name="Activity" Text="Conectando a EmuSync…" FontSize="14" VerticalAlignment="Center"/></DockPanel>
+      <DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><CheckBox x:Name="NoticeCheck" Foreground="#ABB7CA" Content="Avisos de Windows" IsChecked="True" Checked="NoticeChanged" Unchecked="NoticeChanged" VerticalAlignment="Center" Margin="12,0,12,0"/><TextBlock Text="v0.6.0" Foreground="#98A5BC" VerticalAlignment="Center"/></StackPanel><TextBlock x:Name="Activity" Text="Conectando a EmuSync…" FontSize="14" VerticalAlignment="Center"/></DockPanel>
     </Border>
   </Grid>
 </Window>

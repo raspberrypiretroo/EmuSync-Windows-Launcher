@@ -145,6 +145,52 @@ internal static class SteamShortcuts
     {
         using var f=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None);f.Write(bytes);
     }
+    internal static int ApplyArtwork(Game game,string steamConfig,bool test=false)
+    {
+        if(!Covers.ValidId(game.Id))throw new IOException("Identificador no válido.");
+        if(!test&&SteamRunning())throw new IOException("Cierra Steam por completo.");
+        string vdf=Path.Combine(steamConfig,"shortcuts.vdf");
+        if(!File.Exists(vdf))throw new IOException("Añade el juego a Steam desde el Launcher primero.");
+        if(new FileInfo(vdf).Length>MaxFile)throw new IOException("Biblioteca demasiado grande.");
+        var before=File.ReadAllBytes(vdf);var root=Parse(before);
+        var matches=root[0].Children.Where(x=>x.Type==0&&Get(x.Children,"LaunchOptions")=="--play "+game.Id&&ExistingName(Get(x.Children,"Exe")).Equals("EmuSyncLauncher.exe",StringComparison.OrdinalIgnoreCase)).ToList();
+        if(matches.Count!=1)throw new IOException("No hay un acceso EmuSync único para este juego. Añádelo a Steam primero.");
+        var shortcut=matches[0].Children;uint id=Find(shortcut,"appid")?.Number??0;
+        if(id==0||root[0].Children.Count(x=>x.Type==0&&Find(x.Children,"appid")?.Number==id)!=1)throw new IOException("Identificador Steam no válido o duplicado.");
+        string grid=Path.Combine(steamConfig,"grid");
+        var sources=Enum.GetValues<ArtKind>().Where(k=>Artwork.Cached(game.Id,k)!=null).ToArray();
+        if(sources.Length==0)throw new IOException("Guarda al menos una imagen primero.");
+        Directory.CreateDirectory(grid);
+        string backup=Path.Combine(Store.Root,"SteamBackups","art-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(backup);SaveNew(Path.Combine(backup,"shortcuts.vdf"),before);
+        var originals=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+        var created=new List<string>();bool changedVdf=false;
+        try
+        {
+            foreach(var kind in sources)
+            {
+                if(!test&&SteamRunning())throw new IOException("Steam se ha abierto.");
+                string stem=id+Artwork.Stem(kind),source=Artwork.PathFor(game.Id,kind),target=Path.Combine(grid,stem+Path.GetExtension(source));
+                foreach(string ext in new[]{".jpg",".jpeg",".png",".ico",".webp"})
+                {
+                    var old=Path.Combine(grid,stem+ext);if(!File.Exists(old))continue;
+                    var saved=Path.Combine(backup,Path.GetFileName(old));File.Copy(old,saved,false);originals[old]=saved;File.Delete(old);
+                }
+                created.Add(target);SaveNew(target,File.ReadAllBytes(source));
+                if(kind==ArtKind.Icon)Set(shortcut,S("icon",target));
+            }
+            if(!test&&SteamRunning()||!File.ReadAllBytes(vdf).SequenceEqual(before))throw new IOException("Steam ha modificado la biblioteca. Inténtalo otra vez.");
+            var next=Serialize(root);Parse(next);
+            if(!next.SequenceEqual(before)){string tmp=vdf+"."+Guid.NewGuid().ToString("N")+".tmp";try{SaveNew(tmp,next);File.Replace(tmp,vdf,null);changedVdf=true;}finally{if(File.Exists(tmp))File.Delete(tmp);}}
+            return sources.Length;
+        }
+        catch
+        {
+            foreach(var f in created)if(File.Exists(f))File.Delete(f);
+            foreach(var old in originals)File.Copy(old.Value,old.Key,true);
+            if(changedVdf)File.Copy(Path.Combine(backup,"shortcuts.vdf"),vdf,true);
+            throw;
+        }
+    }
     internal static SteamShortcutResult Add(Game game,LaunchConfig config,string steamConfig,bool test=false,string? launcherOverride=null)
     {
         if(!test&&SteamRunning())throw new InvalidOperationException("Cierra Steam completamente (Steam → Salir) antes de añadir el juego. Después vuelve a abrirlo.");
@@ -159,6 +205,7 @@ internal static class SteamShortcuts
         string icon=Path.Combine(grid,id+"_icon.png");
         byte[]? iconBytes=null,coverBytes=null;
         try{using var ico=System.Drawing.Icon.ExtractAssociatedIcon(config.Exe);if(ico!=null){using var bitmap=ico.ToBitmap();using var m=new MemoryStream();bitmap.Save(m,System.Drawing.Imaging.ImageFormat.Png);iconBytes=m.ToArray();}}catch{}
+        try{if(Artwork.Cached(game.Id,ArtKind.Icon)!=null)iconBytes=File.ReadAllBytes(Artwork.PathFor(game.Id,ArtKind.Icon));}catch{}
         try{if(Covers.Cached(game.Id)!=null)coverBytes=File.ReadAllBytes(Path.Combine(Store.Root,"Covers",game.Id+".jpg"));}catch{}
         bool existingIcon=HasArt(grid,id+"_icon");
         if(iconBytes!=null&&!existingIcon)Upsert(tree,game,launcher,icon);
@@ -180,6 +227,12 @@ internal static class SteamShortcuts
                 Directory.CreateDirectory(grid);
                 if(iconBytes!=null&&!existingIcon){SaveNew(icon,iconBytes);created.Add(icon);artIcon=true;}
                 if(coverBytes!=null&&!HasArt(grid,id+"p")){string portrait=Path.Combine(grid,id+"p.jpg");SaveNew(portrait,coverBytes);created.Add(portrait);artCover=true;}
+            }
+            foreach(var kind in new[]{ArtKind.Landscape,ArtKind.Hero,ArtKind.Logo})
+            {
+                string stem=id+Artwork.Stem(kind);
+                if(HasArt(grid,stem)||Artwork.Cached(game.Id,kind)==null)continue;
+                Directory.CreateDirectory(grid);string art=Path.Combine(grid,stem+".png");SaveNew(art,File.ReadAllBytes(Artwork.PathFor(game.Id,kind)));created.Add(art);
             }
             if(!test&&SteamRunning())throw new IOException("Steam se ha abierto durante la operación.");
             if(File.Exists(vdf)!=existed||(existed&&!File.ReadAllBytes(vdf).SequenceEqual(before)))throw new IOException("La biblioteca cambió durante la operación.");

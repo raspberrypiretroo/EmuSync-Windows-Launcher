@@ -32,6 +32,18 @@ internal static class SteamTests
         string art=Path.Combine(steam,"grid",first.AppId+"p.jpg");byte[] artOriginal=File.ReadAllBytes(art);
         var second=SteamShortcuts.Add(game,cfg,steam,true);
         if(!second.Updated||second.AppId!=first.AppId||SteamShortcuts.Parse(File.ReadAllBytes(vdf))[0].Children.Count!=2||!File.ReadAllBytes(art).SequenceEqual(artOriginal))throw new IOException("Duplicado o carátula sobrescrita.");
+        foreach(var kind in Enum.GetValues<ArtKind>())Artwork.Import(game.Id,kind,image);
+        var untouched=Path.Combine(steam,"grid","999p.jpg");File.WriteAllText(untouched,"fixture");
+        if(SteamShortcuts.ApplyArtwork(game,steam,true)!=5)throw new IOException("No se aplicaron las cinco imágenes.");
+        foreach(var kind in Enum.GetValues<ArtKind>())
+        {
+            string path=Path.Combine(steam,"grid",first.AppId+Artwork.Stem(kind)+Path.GetExtension(Artwork.PathFor(game.Id,kind)));
+            if(!File.Exists(path)||!File.ReadAllBytes(path).SequenceEqual(File.ReadAllBytes(Artwork.PathFor(game.Id,kind))))throw new IOException("Imagen incorrecta: "+kind);
+        }
+        if(File.ReadAllText(untouched)!="fixture")throw new IOException("Se modificó otro juego.");
+        var finalTree=SteamShortcuts.Parse(File.ReadAllBytes(vdf));
+        if(!SteamShortcuts.Serialize(new List<VdfEntry>{new(0,"shortcuts",children:[finalTree[0].Children[0]])}).SequenceEqual(original))throw new IOException("Se modificó otro acceso.");
+        if(!Directory.EnumerateFiles(Path.Combine(Store.Root,"SteamBackups"),first.AppId+"p.jpg",SearchOption.AllDirectories).Any(x=>File.ReadAllBytes(x).SequenceEqual(artOriginal)))throw new IOException("Falta copia de la carátula previa.");
         var malformed=new byte[]{0,115,0,15,0,8,8};File.WriteAllBytes(vdf,malformed);
         try{SteamShortcuts.Add(game,cfg,steam,true);throw new Exception("Se aceptó archivo inválido.");}catch(InvalidDataException){}
         if(!File.ReadAllBytes(vdf).SequenceEqual(malformed))throw new IOException("Se modificó un VDF inválido.");

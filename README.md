@@ -11,10 +11,9 @@ Extrae el ZIP y abre EmuSyncLauncher.exe. Si actualizas manualmente, conserva la
 - EmuSync instalado y agente local activo.
 - AutoSync desactivado para los juegos controlados mediante el lanzador.
 
-## Accesos (0.5.0)
-Desde la ficha del juego se puede crear un acceso directo en el escritorio, elegir otra carpeta o añadirlo a Steam como juego ajeno a Steam. Todos usan EmuSync Launcher con el identificador del juego: sincronizan antes de arrancar y al cerrar el lanzador.
-Para añadir a Steam, ciérralo por completo mediante Steam → Salir. Si hay varias cuentas locales, selecciona una. Se crea una copia de shortcuts.vdf en %LOCALAPPDATA%/EmuSyncLauncher/SteamBackups. No se crean duplicados intencionadamente: una entrada existente del mismo juego se actualiza. Las carátulas existentes se respetan; se añade la portada vertical que tenga el Launcher y el icono del ejecutable cuando están disponibles. No descarga banners ni logos adicionales. Abre Steam al terminar.
-Se ha probado con una biblioteca ficticia; la prueba en Steam real queda pendiente.
+## Carátulas y accesos (0.6.0)
+Desde la ficha del juego, Gestionar carátulas permite importar imágenes propias o buscar en SteamGridDB con una clave API individual (solo en memoria durante la sesión). No se incluye ninguna clave. Selecciona la coincidencia del juego y el tipo: vertical, horizontal, fondo, logotipo o icono. Las imágenes se guardan localmente.
+Añadir a Steam crea un acceso que pasa por el Launcher. Copia las imágenes disponibles si faltan en Steam. Aplicar a Steam reemplaza explícitamente las imágenes guardadas del acceso EmuSync, con una copia de seguridad local. Cierra Steam antes; no se alteran otros accesos. La biblioteca ficticia y el actualizador se han probado; la API en vivo y Steam real requieren comprobación por el usuario.
 
 ## Privacidad
 Los juegos se obtienen del agente local; cada usuario selecciona sus ejecutables.
